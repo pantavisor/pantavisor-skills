@@ -1,5 +1,32 @@
 # Flashable device images
 
+## Development devices: remix a CI release (default, minutes)
+
+Every account has the built-in signing identity **`pv-oem-developer-001`**
+(Pantavisor's public developer keys; `list_signing_identities` shows it
+first). Offer it before creating an identity whenever the device is for
+development: anyone can sign for it, so never for production fleets.
+
+Its images need **no image base build**: the builder takes the full image
+meta-pantavisor's CI published for the board (https://pantavisor.io/downloads)
+and adds the apps to its factory revision; initrd and BSP stay as released.
+
+- MCP: `list_image_releases` (pick a stable version and a `flashable` board),
+  then `start_build` mode `image`, `device_image: {"release": {"version":
+  "030", "board": "rpi-scarthgap"}, "apps": [<app build ids>]}` (identity
+  empty or `pv-oem-developer-001`), optional `oem` part, `autojoin_secret`,
+  `wifi`.
+- pvr: `pvr build start --project cm5 --target image --release 030/rpi-scarthgap --app-build <app build id> [--oem oem.json] --limit-seconds 3600`
+- Locally: `pvr image assemble --base rpi-scarthgap-030.tar.gz --trust <developer trust> --export app.pvrexport.tgz -o app.img.xz`.
+
+Apps need no `signing_secret`: unsigned builds are signed with pvr's
+developer key, which these images trust. No `--identity`, `--policy`,
+`--make-factory` or `--group-timeout` with a release; those need the
+custom-identity path below. Boards whose full image is not a `.wic`
+(`docker-*`, NXP UUU flash bundles) are refused.
+
+## Your own signing identity: image base, factory, images
+
 Three layers, each a build:
 
 1. **Image base** (once per machine and meta-pantavisor version, Yocto,
