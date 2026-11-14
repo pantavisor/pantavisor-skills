@@ -70,7 +70,10 @@ If both are available, prefer pvr for building and either for deploying.
    - private repository: a **git** secret covering its host/path;
    - release signing: a **signing identity**; build with its `<identity>-oem`
      key. Without one, exports are signed with pvr's public developer key,
-     fine for development devices only;
+     fine for development devices only: that is the built-in identity
+     `pv-oem-developer-001` every account lists. Offer it first for
+     development; its flashable images remix a CI release with no image base
+     build (`references/images.md`);
    - device join tokens or other OEM values: **config** secrets.
    The user creates secrets and pastes values themselves (web UI → Secrets,
    or `pvr secret add`, which reads the value from stdin). **Never ask for,
